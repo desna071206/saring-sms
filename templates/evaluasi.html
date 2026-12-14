@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Evaluasi model{% endblock %}
+{% block content %}
+<section class="pembuka">
+  <h1>Evaluasi model</h1>
+  <p>Hasil pengujian ketiga algoritma pada data uji yang tidak dipakai saat pelatihan.</p>
+</section>
+
+{% if not metrics %}
+  <div class="kosong"><p class="kosong-judul">Data evaluasi belum tersedia</p>
+  <p>File <code>models/metadata.json</code> dibuat oleh notebook. Salin ke folder <code>models/</code> proyek ini.</p></div>
+{% else %}
+  <section class="blok">
+    <h2>Ringkasan</h2>
+    <p>Model terbaik berdasarkan F1 (macro) adalah <strong>{{ best }}</strong>
+      ({{ '%.1f'|format(metrics[best]['F1 (macro)'] * 100) }}%).
+      Data latih {{ meta.n_train }} SMS, data uji {{ meta.n_test }} SMS.
+      {% if meta.dataset %}Dataset: {{ meta.dataset }}.{% endif %}</p>
+  </section>
+
+  <section class="blok">
+    <h2>Perbandingan metrik</h2>
+    <div class="batang-grup">
+    {% for m in bar_metrics %}
+      <div class="batang-metrik">
+        <h3>{{ m }}</h3>
+        {% for name, row in metrics.items() %}
+        <div class="batang-baris">
+          <span class="batang-nama">{{ name }}</span>
+          <span class="batang-jalur"><span class="batang-isi {% if name == best %}terbaik{% endif %}" style="width: {{ (row[m] * 100)|round(1) }}%"></span></span>
+          <span class="batang-nilai">{{ '%.1f'|format(row[m] * 100) }}%</span>
+        </div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+    </div>
+  </section>
+
+  <section class="blok">
+    <h2>Tabel lengkap</h2>
+    <div class="gulir">
+      <table class="tabel">
+        <thead><tr><th scope="col">Model</th>
+          {% set first = metrics.values()|first %}
+          {% for col in first.keys() %}<th scope="col" class="angka">{{ col }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for name, row in metrics.items() %}
+          <tr {% if name == best %}class="baris-terbaik"{% endif %}>
+            <th scope="row">{{ name }}</th>
+            {% for col, v in row.items() %}<td class="angka">{{ v }}</td>{% endfor %}
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="petunjuk">Nilai berupa pecahan 0 sampai 1, kecuali waktu (detik dan milidetik).</p>
+  </section>
+
+  <section class="blok">
+    <h2>Confusion matrix</h2>
+    <p>Baris menunjukkan kelas sebenarnya, kolom menunjukkan prediksi model. Angka di diagonal adalah prediksi yang benar.</p>
+    <div class="matriks-grup">
+    {% for m in matrices %}
+      <figure class="matriks">
+        <figcaption>{{ m.name }}</figcaption>
+        <table>
+          <thead><tr><td></td>{% for l in labels %}<th scope="col">{{ l }}</th>{% endfor %}</tr></thead>
+          <tbody>
+          {% for row in m.rows %}
+            <tr><th scope="row">{{ row.label }}</th>
+              {% for c in row.cells %}
+              <td class="{{ 'benar' if c.diag else 'salah' }}" style="--a: {{ (c.share if (c.diag or c.n > 0) else 0)|round(2) }}">{{ c.n }}</td>
+              {% endfor %}</tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </figure>
+    {% endfor %}
+    </div>
+  </section>
+
+  <section class="blok">
+    <h2>Parameter terbaik hasil tuning</h2>
+    <ul class="daftar-param">
+    {% for name, p in meta.get('best_params', {}).items() %}
+      <li><strong>{{ name }}</strong>:
+        {% for k, v in p.items() %}{{ k }} = {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</li>
+    {% endfor %}
+    </ul>
+    <p class="petunjuk">Tuning memakai GridSearchCV 5-fold dengan metrik macro-F1 pada data latih.</p>
+  </section>
+{% endif %}
+{% endblock %}

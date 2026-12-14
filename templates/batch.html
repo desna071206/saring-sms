@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Unggah CSV{% endblock %}
+{% block content %}
+<section class="pembuka">
+  <h1>Periksa banyak SMS sekaligus</h1>
+  <p>Unggah file CSV berisi kolom teks SMS. Setiap baris diklasifikasikan, lalu hasilnya bisa diunduh.</p>
+</section>
+
+<div class="batch-grid">
+  <form class="panel-masuk" method="post" action="{{ url_for('batch') }}" enctype="multipart/form-data">
+    <label for="file">File CSV (maksimal 2 MB)</label>
+    <input id="file" name="file" type="file" accept=".csv,text/csv" required>
+    <p class="petunjuk">Baris pertama harus berisi nama kolom. Kolom bernama <code>teks</code>, <code>text</code>, <code>sms</code>, atau <code>pesan</code> dipakai otomatis; jika tidak ada, kolom dengan teks terpanjang yang dipakai.
+      <a href="{{ url_for('static', filename='contoh_batch.csv') }}" download>Unduh contoh CSV</a></p>
+
+    <fieldset class="pilih-model">
+      <legend>Model yang dipakai</legend>
+      {% for key, name in model_names.items() %}
+      <label class="opsi"><input type="radio" name="model" value="{{ key }}" {% if key == default_model %}checked{% endif %} {% if key not in store.models %}disabled{% endif %}><span>{{ name }}</span></label>
+      {% endfor %}
+    </fieldset>
+
+    <button type="submit" class="tombol" {% if not store.ready %}disabled{% endif %}>Periksa semua SMS</button>
+    {% if error %}<p class="galat" role="alert">{{ error }}</p>{% endif %}
+  </form>
+
+  <section aria-label="Hasil prediksi">
+  {% if token %}
+    <h2 class="judul-hasil">Hasil dari {{ info.total }} SMS</h2>
+    <p class="petunjuk">Kolom teks: <strong>{{ info.column }}</strong>. Model: <strong>{{ info.model }}</strong>.
+      {% if info.skipped_empty %}{{ info.skipped_empty }} baris kosong dilewati. {% endif %}
+      {% if info.truncated %}Hanya {{ info.max_rows }} baris pertama yang diproses. {% endif %}</p>
+
+    <ul class="ringkasan">
+      {% for s in summary %}
+      <li class="k-{{ s.label|lower|replace(' ', '-') }}"><strong>{{ s.n }}</strong> {{ s.label }} <span>{{ s.pct }}%</span></li>
+      {% endfor %}
+    </ul>
+
+    <p><a class="tombol sekunder" href="{{ url_for('unduh', token=token) }}">Unduh hasil lengkap (CSV)</a></p>
+
+    <div class="gulir">
+      <table class="tabel">
+        <caption>{% if info.total > info.preview_rows %}{{ info.preview_rows }} baris pertama dari {{ info.total }}{% else %}Semua baris{% endif %}</caption>
+        <thead><tr><th scope="col">No</th><th scope="col">Isi SMS</th><th scope="col">Prediksi</th><th scope="col" class="angka">Keyakinan</th></tr></thead>
+        <tbody>
+        {% for r in preview %}
+          <tr>
+            <td>{{ r.no }}</td>
+            <td class="teks-sms">{{ r.teks }}</td>
+            <td><span class="chip-label k-{{ r.prediksi|lower|replace(' ', '-') }}">{{ r.prediksi }}</span></td>
+            <td class="angka">{% if r.keyakinan is not none %}{{ r.keyakinan }}%{% else %}-{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="kosong">
+      <p class="kosong-judul">Belum ada file yang diproses</p>
+      <p>Pilih file CSV di sebelah kiri. Hasil dan tombol unduh muncul di sini.</p>
+    </div>
+  {% endif %}
+  </section>
+</div>
+{% endblock %}

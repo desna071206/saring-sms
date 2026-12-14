@@ -1,0 +1,9 @@
+# PENTING: samakan versi scikit-learn dengan versi yang dipakai saat melatih model di notebook.
+# Notebook mencetak "Versi scikit-learn: X.Y.Z" saat menyimpan model. Ganti baris di bawah menjadi
+# misalnya: scikit-learn==1.6.1
+Flask>=3.0
+scikit-learn==1.6.1
+numpy
+pandas
+joblib
+gunicorn

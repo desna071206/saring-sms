@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Periksa SMS{% endblock %} | Saring SMS</title>
+  <meta name="description" content="Deteksi SMS spam dan promo berbahasa Indonesia dengan TF-IDF, Naive Bayes, Logistic Regression, dan SVM.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="lewati" href="#isi">Lewati ke konten</a>
+  <header class="kepala">
+    <div class="lebar kepala-dalam">
+      <a class="merek" href="{{ url_for('index') }}">Saring SMS</a>
+      <nav aria-label="Menu utama">
+        <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Periksa SMS</a>
+        <a href="{{ url_for('batch') }}" {% if request.endpoint == 'batch' %}aria-current="page"{% endif %}>Unggah CSV</a>
+        <a href="{{ url_for('evaluasi') }}" {% if request.endpoint == 'evaluasi' %}aria-current="page"{% endif %}>Evaluasi model</a>
+        <a href="{{ url_for('tentang') }}" {% if request.endpoint == 'tentang' %}aria-current="page"{% endif %}>Cara kerja</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="isi" class="lebar">
+    {% for n in notices %}
+      <p class="pemberitahuan" role="status">{{ n }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="kaki">
+    <div class="lebar">
+      <p>UAS Machine Learning. Klasifikasi SMS spam Bahasa Indonesia dengan TF-IDF, membandingkan Naive Bayes, Logistic Regression, dan SVM.</p>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

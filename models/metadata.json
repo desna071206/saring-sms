@@ -1,0 +1,111 @@
+{
+  "sklearn_version": "1.6.1",
+  "dataset": "SMS Spam Indonesia (Kaggle: bobsteward/dataset-sms-spam-indonesia)",
+  "label_names": {
+    "0": "normal",
+    "1": "spam",
+    "2": "promo"
+  },
+  "n_train": 913,
+  "n_test": 229,
+  "model_terbaik": "Logistic Regression",
+  "best_params": {
+    "Naive Bayes": {
+      "clf__alpha": "0.1",
+      "tfidf__ngram_range": "(1, 2)"
+    },
+    "Logistic Regression": {
+      "clf__C": "100",
+      "tfidf__ngram_range": "(1, 1)"
+    },
+    "SVM": {
+      "clf__C": "1",
+      "tfidf__ngram_range": "(1, 1)"
+    }
+  },
+  "metrics": {
+    "Logistic Regression": {
+      "CV F1-macro": 0.9529,
+      "Accuracy": 0.9345,
+      "Precision (macro)": 0.9231,
+      "Recall (macro)": 0.9217,
+      "F1 (macro)": 0.9219,
+      "F1 (weighted)": 0.9345,
+      "Waktu latih (s)": 1.712,
+      "Prediksi (ms/SMS)": 0.0647
+    },
+    "SVM": {
+      "CV F1-macro": 0.9537,
+      "Accuracy": 0.9301,
+      "Precision (macro)": 0.9137,
+      "Recall (macro)": 0.9168,
+      "F1 (macro)": 0.9152,
+      "F1 (weighted)": 0.9304,
+      "Waktu latih (s)": 0.0608,
+      "Prediksi (ms/SMS)": 0.0575
+    },
+    "Naive Bayes": {
+      "CV F1-macro": 0.9495,
+      "Accuracy": 0.9214,
+      "Precision (macro)": 0.9055,
+      "Recall (macro)": 0.9209,
+      "F1 (macro)": 0.9124,
+      "F1 (weighted)": 0.9222,
+      "Waktu latih (s)": 0.0857,
+      "Prediksi (ms/SMS)": 0.079
+    }
+  },
+  "confusion_matrix": {
+    "Naive Bayes": [
+      [
+        106,
+        6,
+        2
+      ],
+      [
+        2,
+        60,
+        5
+      ],
+      [
+        0,
+        3,
+        45
+      ]
+    ],
+    "Logistic Regression": [
+      [
+        111,
+        1,
+        2
+      ],
+      [
+        2,
+        60,
+        5
+      ],
+      [
+        3,
+        2,
+        43
+      ]
+    ],
+    "SVM": [
+      [
+        110,
+        2,
+        2
+      ],
+      [
+        1,
+        61,
+        5
+      ],
+      [
+        2,
+        4,
+        42
+      ]
+    ]
+  }
+}

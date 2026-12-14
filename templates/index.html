@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Periksa SMS{% endblock %}
+{% block content %}
+<section class="pembuka">
+  <h1>Periksa SMS</h1>
+  <p>Tempel isi SMS. Tiga model machine learning menilainya, lalu website menandai kata-kata yang paling memengaruhi keputusan.</p>
+</section>
+
+<div class="periksa">
+  <form id="form-periksa" class="panel-masuk" novalidate>
+    <label for="teks">Isi SMS</label>
+    <textarea id="teks" name="text" rows="8" maxlength="{{ max_chars }}"
+              placeholder="Tempel atau ketik SMS di sini" {% if not store.ready %}disabled{% endif %}></textarea>
+    <div class="baris-info">
+      <span id="hitung">0 / {{ max_chars }} karakter</span>
+    </div>
+
+    <div class="contoh" role="group" aria-label="Isi dengan contoh SMS">
+      <span>Coba contoh:</span>
+      <button type="button" class="chip" data-contoh="Selamat! Nomor Anda terpilih mendapat hadiah Rp 50.000.000 dari Telkomsel. Hubungi 081234567890 sekarang juga untuk klaim.">SMS penipuan</button>
+      <button type="button" class="chip" data-contoh="Promo akhir tahun! Diskon 50% semua menu di restoran kami. Berlaku sampai 31 Desember, tunjukkan SMS ini ke kasir.">SMS promosi</button>
+      <button type="button" class="chip" data-contoh="Besok rapat jam 9 di ruang dosen ya, jangan lupa bawa laporan yang kemarin.">SMS biasa</button>
+    </div>
+
+    <fieldset class="pilih-model">
+      <legend>Model yang dipakai</legend>
+      <label class="opsi"><input type="radio" name="model" value="semua" checked {% if not store.ready %}disabled{% endif %}><span>Bandingkan semua</span></label>
+      {% for key, name in model_names.items() %}
+      <label class="opsi"><input type="radio" name="model" value="{{ key }}" {% if key not in store.models %}disabled{% endif %}><span>{{ name }}</span></label>
+      {% endfor %}
+    </fieldset>
+
+    <button type="submit" id="tombol" class="tombol" {% if not store.ready %}disabled{% endif %}>Periksa SMS</button>
+    <p id="galat" class="galat" role="alert" hidden></p>
+  </form>
+
+  <section id="hasil" class="panel-hasil" aria-live="polite" aria-label="Hasil pemeriksaan">
+    <div class="kosong">
+      <p class="kosong-judul">Belum ada SMS yang diperiksa</p>
+      <p>Isi kolom di sebelah kiri atau pilih salah satu contoh, lalu tekan <strong>Periksa SMS</strong>. Hasilnya muncul di sini.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='app.js') }}" defer></script>{% endblock %}

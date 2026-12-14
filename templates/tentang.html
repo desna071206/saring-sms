@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Cara kerja{% endblock %}
+{% block content %}
+<section class="pembuka">
+  <h1>Cara kerja</h1>
+  <p>Penjelasan singkat platform, alur data, dan batasan sistem ini.</p>
+</section>
+
+<section class="blok teks-panjang">
+  <h2>Platform: website dengan Flask</h2>
+  <p>Aplikasi ini berupa website yang dijalankan oleh Flask (Python). Model scikit-learn dimuat langsung dengan <code>joblib</code> tanpa konversi, sehingga hasil prediksi di website identik dengan hasil di notebook. Pengguna cukup membuka tautan di browser tanpa memasang apa pun.</p>
+
+  <h2>Alur dari SMS sampai hasil</h2>
+  <ol class="alur">
+    <li><strong>Input.</strong> Pengguna menempel SMS (atau mengunggah CSV). Server menolak teks kosong, terlalu panjang, atau hanya berisi simbol.</li>
+    <li><strong>Preprocessing.</strong> Fungsi <code>clean_text</code> mengubah ke huruf kecil, mengganti URL dan angka dengan token, membuang tanda baca, menormalkan singkatan seperti <em>yg</em> dan <em>gk</em>, lalu membuang stopword. Fungsi yang sama dipakai saat pelatihan.</li>
+    <li><strong>TF-IDF.</strong> Teks diubah menjadi vektor bobot kata (unigram dan bigram).</li>
+    <li><strong>Klasifikasi.</strong> Vektor diproses oleh Naive Bayes, Logistic Regression, dan SVM. Setiap model menghasilkan probabilitas untuk tiap kelas.</li>
+    <li><strong>Vonis.</strong> Probabilitas ketiga model dirata-rata untuk menentukan kelas akhir. Jumlah model yang sepakat ditampilkan.</li>
+    <li><strong>Penjelasan.</strong> Bobot Logistic Regression dikalikan bobot TF-IDF untuk mencari kata yang paling mendorong ke kelas hasil. Kata itu disorot di SMS.</li>
+  </ol>
+
+  <h2>Batasan</h2>
+  <ul>
+    <li>Model hanya mengenal pola SMS yang ada di dataset pelatihan. Modus penipuan baru atau gaya bahasa yang berbeda bisa salah diklasifikasikan.</li>
+    <li>Keyakinan di bawah 60% ditandai sebagai kurang pasti. Untuk SMS seperti itu, periksa sendiri sebelum bertindak.</li>
+    <li>Dataset relatif kecil, jadi selisih kinerja antar model bisa tipis dan berubah jika pembagian data berbeda.</li>
+    <li>Hasil prediksi batch disimpan sementara di server selama satu jam untuk keperluan unduhan, lalu dihapus.</li>
+  </ul>
+
+  <h2>Memakai API</h2>
+  <p>Endpoint <code>POST /api/predict</code> menerima JSON. Field <code>model</code> bernilai <code>semua</code>, <code>nb</code>, <code>lr</code>, atau <code>svm</code>.</p>
+  <pre><code>curl -X POST {{ request.host_url }}api/predict \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Selamat anda menang hadiah, klik link ini", "model": "svm"}'</code></pre>
+</section>
+{% endblock %}
